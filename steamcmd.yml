@@ -18,9 +18,17 @@ services:
     volumes:
       - /root/gaming/mount/steamcmd_login_volume:/home/steam
       #- /root/gaming/mount/steamcmd_volume:/home/steam/steamcmd
+      # Heap-enforcing wrapper — deploy pz-entrypoint.sh next to this file.
+      - /root/gaming/pz-entrypoint.sh:/usr/local/bin/pz-entrypoint.sh:ro
+    environment:
+      # JVM heap for the PZ server. SteamCMD rewrites ProjectZomboid64.json on every
+      # app_update and resets -Xmx to the stock 8g, so pz-entrypoint.sh re-applies
+      # this value on each container start.
+      # Box has ~10Gi available and B42 needs ~1-1.5Gi on top of the heap.
+      - PZ_HEAP=6g
     # Run directly as the steam user (no su needed)
     user: steam
-    command: /home/steam/Steam/servers/projectzomboid/start-server.sh -servername PZWestSide
+    command: /usr/local/bin/pz-entrypoint.sh -servername PZWestSide
     #command: tail -f /dev/null
     security_opt:
       - seccomp:unconfined

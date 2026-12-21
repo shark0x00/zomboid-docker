@@ -82,7 +82,7 @@ check_game_update() {
 
     LATESTBUILD=$(curl -s --max-time 10 \
         "https://api.steamcmd.net/v1/info/${PZ_APPID}" | \
-        jq -r '.data["'"${PZ_APPID}"'"].depots.branches.legacy41.buildid // "0"')
+        jq -r '.data["'"${PZ_APPID}"'"].depots.branches.public.buildid // "0"')
 
     log "Installed build : $CURRENTBUILD"
     log "Latest build    : $LATESTBUILD"
@@ -134,7 +134,7 @@ update_workshop() {
     # Build single batched SteamCMD call for all mods
     STEAMCMD_ARGS="+login anonymous"
     while IFS= read -r id; do
-        [ -n "$id" ] && STEAMCMD_ARGS+=" +workshop_download_item $PZ_WORKSHOP_GAMEID $id -beta legacy41 validate"
+        [ -n "$id" ] && STEAMCMD_ARGS+=" +workshop_download_item $PZ_WORKSHOP_GAMEID $id validate"
     done <<< "$MOD_IDS"
     STEAMCMD_ARGS+=" +quit"
 
@@ -254,7 +254,7 @@ else
 
     if [ "$WORKSHOP_UPDATE_DETECTED" = true ]; then
         log "--- Workshop changes require server restart ---"
-	abort_if_players_online "before workshop restart"
+        abort_if_players_online "before workshop restart"
         stop_server
         start_maintenance_container
         restart_server

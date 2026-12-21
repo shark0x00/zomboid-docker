@@ -158,3 +158,61 @@ Deferrals are logged to the journal alongside the rest of the run:
 journalctl -u zomboid-updater -f
 # ... Update deferred: 1 player(s) online (pre-check)
 ```
+## Game version / build branch
+
+Steam's `public` branch has been **Build 42** since 29 July 2026; **Build 41** remains available
+as the `legacy41` branch. This repo tracks B42 on `main`; the final B41 state is preserved on the
+`build41` branch and the `v1.0.0-build41` tag.
+
+> **Build 41 saves cannot be loaded by Build 42** and there is no conversion tool. Switching
+> branches on an existing world means starting a new one — back up `Zomboid/` first.
+
+The branch is selected in **two** places, and both must agree or the updater will fight itself:
+
+| Where | Setting | B42 (current) | B41 |
+|---|---|---|---|
+| `update_zomboid.txt` | `app_update 380870 …` | *(no flag)* | `-beta legacy41` |
+| `zomboidupdater.sh` | `.depots.branches.<branch>.buildid` | `public` | `legacy41` |
+
+`update_zomboid.txt` is tracked here but **lives in the mounted volume at runtime** — deploy it to
+`mount/steamcmd_login_volume/Steam/servers/projectzomboid/` after changing it, or the updater will
+keep using the old copy. Confirm which branch is actually installed with:
+
+```bash
+docker exec steamcmd grep -E '"buildid"|"BetaKey"' \
+  /home/steam/Steam/servers/projectzomboid/steamapps/appmanifest_380870.acf
+# B42: a buildid and no BetaKey line
+# B41: BetaKey "legacy41"
+```
+
+## Memory (JVM heap)
+
+The server heap is set in `ProjectZomboid64.json` (`vmArgs` → `-Xmx`), which **SteamCMD rewrites on
+every `app_update`**, resetting it to the stock `8g`. Since `zomboidupdater.sh` updates the game
+automatically, a hand-edited value gets reverted on its own schedule.
+
+`pz-entrypoint.sh` solves this: it runs as the container command, re-applies the heap on every
+start, then execs `start-server.sh`. The value comes from `PZ_HEAP` in `steamcmd.yml`:
+
+```yaml
+environment:
+  - PZ_HEAP=6g
+command: /usr/local/bin/pz-entrypoint.sh -servername PZWestSide
+```
+
+Deploy `pz-entrypoint.sh` to `/root/gaming/` alongside `steamcmd.yml` (it is bind-mounted read-only
+into the container). Verify after a restart:
+
+```bash
+docker logs steamcmd | grep pz-entrypoint
+# [pz-entrypoint] heap -Xmx8g -> -Xmx6g (SteamCMD reset it, or PZ_HEAP changed)
+```
+
+## Server configuration
+
+`mount/server/PZWestSide.ini.example` is a sanitized reference copy of the live server config,
+generated from the server's own freshly written ini after the B42 switch (B42 adds and renames
+settings, so a copied B41 config would carry stale keys).
+**Passwords are replaced with placeholders** — `RCONPassword`, `Password` and `DiscordToken` must
+be filled in on the server and never committed. The live file lives at
+`mount/steamcmd_login_volume/Zomboid/Server/PZWestSide.ini`.

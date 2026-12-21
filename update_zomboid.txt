@@ -1,0 +1,16 @@
+// update_zomboid.txt
+// SteamCMD runscript used by zomboidupdater.sh (update_game) to update the
+// Project Zomboid dedicated server (app 380870).
+//
+// Deploy to: /home/steam/Steam/servers/projectzomboid/update_zomboid.txt
+// (i.e. /root/gaming/mount/steamcmd_login_volume/Steam/servers/projectzomboid/)
+//
+// BRANCH: no -beta flag = Steam's "public" branch, which has been Build 42
+// since 29 July 2026. To pin back to Build 41, append "-beta legacy41" to the
+// app_update line below (see also the legacy41 references in zomboidupdater.sh).
+@ShutdownOnFailedCommand 1
+@NoPromptForPassword 1
+force_install_dir /home/steam/Steam/servers/projectzomboid/
+login anonymous
+app_update 380870 validate
+quit
