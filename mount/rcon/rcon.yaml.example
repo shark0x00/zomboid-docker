@@ -14,3 +14,18 @@ zomboid:
   password: "<RCON_PASSWORD>"
   type: "rcon"
   timeout: "10s"
+
+# --- Examples for your other servers (adjust names/ports/passwords) ---
+
+#minecraft:
+#  address: "minecraft_rpg_server:25575"  # Minecraft default RCON port is 25575
+#  password: "<RCON_PASSWORD>"
+#  type: "rcon"
+#  timeout: "10s"
+
+# Add more blocks the same way, one per server:
+# valheim:
+#   address: "valheim:2457"
+#   password: "<RCON_PASSWORD>"
+#   type: "rcon"
+#   timeout: "10s"

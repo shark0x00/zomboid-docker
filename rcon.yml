@@ -1,4 +1,4 @@
-# Dedicated, reusable RCON tooling container (gorcon/rcon-cli).
+# Dedicated, reusable RCON tooling container (gorcon/rcon-cli). 
 # Source: https://github.com/gorcon/rcon-cli.
 # Shared across all game servers via the external "gaming" network.
 # Place at: /root/gaming/rcon.yml
