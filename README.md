@@ -175,7 +175,7 @@ The branch is selected in **two** places, and both must agree or the updater wil
 | `zomboidupdater.sh` | `.depots.branches.<branch>.buildid` | `public` | `legacy41` |
 
 `update_zomboid.txt` is tracked here but **lives in the mounted volume at runtime** — deploy it to
-`mount/steamcmd_login_volume/Steam/servers/projectzomboid/` after changing it, or the updater will
+`mount/steamcmd_b42_volume/Steam/servers/projectzomboid/` after changing it, or the updater will
 keep using the old copy. Confirm which branch is actually installed with:
 
 ```bash
@@ -196,7 +196,7 @@ start, then execs `start-server.sh`. The value comes from `PZ_HEAP` in `steamcmd
 
 ```yaml
 environment:
-  - PZ_HEAP=6g
+  - PZ_HEAP=8g
 command: /usr/local/bin/pz-entrypoint.sh -servername PZWestSide
 ```
 
@@ -215,7 +215,7 @@ generated from the server's own freshly written ini after the B42 switch (B42 ad
 settings, so a copied B41 config would carry stale keys).
 **Passwords are replaced with placeholders** — `RCONPassword`, `Password` and `DiscordToken` must
 be filled in on the server and never committed. The live file lives at
-`mount/steamcmd_login_volume/Zomboid/Server/PZWestSide.ini`.
+`mount/steamcmd_b42_volume/Zomboid/Server/PZWestSide.ini`.
 
 ## Deployment
 

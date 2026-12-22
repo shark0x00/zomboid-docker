@@ -3,7 +3,7 @@
 // Project Zomboid dedicated server (app 380870).
 //
 // Deploy to: /home/steam/Steam/servers/projectzomboid/update_zomboid.txt
-// (i.e. /root/gaming/mount/steamcmd_login_volume/Steam/servers/projectzomboid/)
+// (i.e. /root/gaming/mount/steamcmd_b42_volume/Steam/servers/projectzomboid/)
 //
 // BRANCH: no -beta flag = Steam's "public" branch, which has been Build 42
 // since 29 July 2026. To pin back to Build 41, append "-beta legacy41" to the

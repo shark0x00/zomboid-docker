@@ -36,7 +36,7 @@ PZ_KEY="${PZ_KEY:-$HOME/.ssh/id_rsa}"
 PZ_KEY="${PZ_KEY/#\~/$HOME}"
 
 GAMING_DIR="/root/gaming"
-VOLUME="$GAMING_DIR/mount/steamcmd_login_volume"
+VOLUME="$GAMING_DIR/mount/steamcmd_b42_volume"
 PZ_INSTALL="$VOLUME/Steam/servers/projectzomboid"
 
 if [ -z "$PZ_HOST" ]; then
@@ -79,6 +79,16 @@ MANIFEST=(
 
 sha_local()  { shasum -a 256 "$1" 2>/dev/null | cut -d' ' -f1; }
 
+# A fresh volume has none of the destination directories, and anything created
+# under it must be owned by uid 1000 (the container runs as the steam user) or
+# SteamCMD cannot write there.
+ensure_dirs() {
+    local dirs
+    dirs=$(printf '%s\n' "${MANIFEST[@]}" | cut -d'|' -f2 | sort -u | tr '\n' ' ')
+    # shellcheck disable=SC2029
+    "${SSH[@]}" "mkdir -p $dirs && chown -R 1000:1000 '$VOLUME' 2>/dev/null || true"
+}
+
 echo "Target: $PZ_USER@$PZ_HOST:$PZ_PORT"
 $DRY_RUN && echo "Mode:   DRY RUN (nothing will be written)"
 echo
@@ -90,6 +100,8 @@ for entry in "${MANIFEST[@]}"; do
     remote_paths+=" '$dest/$f'"
 done
 remote_sums=$("${SSH[@]}" "sha256sum$remote_paths 2>/dev/null || true")
+
+[ "$DRY_RUN" = false ] && ensure_dirs
 
 changed=0
 unchanged=0
