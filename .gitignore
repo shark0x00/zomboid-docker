@@ -1,0 +1,5 @@
+# Deploy connection settings — contains the server address, keep out of the public repo.
+.deploy.env
+
+# Local backup archives, if any are ever created inside the repo by mistake.
+*.tar.zst

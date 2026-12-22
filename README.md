@@ -216,3 +216,40 @@ settings, so a copied B41 config would carry stale keys).
 **Passwords are replaced with placeholders** — `RCONPassword`, `Password` and `DiscordToken` must
 be filled in on the server and never committed. The live file lives at
 `mount/steamcmd_login_volume/Zomboid/Server/PZWestSide.ini`.
+
+## Deployment
+
+The repo is flat, but its files land in four different places on the server. `deploy.sh` holds
+that mapping so deployment is one command instead of remembered paths:
+
+| File | Destination |
+|---|---|
+| `Dockerfile`, `steamcmd.yml`, `rcon.yml`, `pz-entrypoint.sh`, `zomboidupdater.sh` | `/root/gaming/` |
+| `zomboid-updater.service`, `zomboid-updater.timer` | `/etc/systemd/system/` |
+| `update_zomboid.txt` | `<volume>/Steam/servers/projectzomboid/` |
+
+```bash
+./deploy.sh --dry-run   # compare checksums, change nothing
+./deploy.sh             # deploy only what differs
+./deploy.sh --all       # deploy everything regardless
+```
+
+It compares SHA256 sums before copying, so a dry run is an honest diff of repo vs server. After a
+unit change it runs `systemctl daemon-reload`, and it warns if `zomboid-updater.timer` is active —
+that timer fires every 10 minutes and a run starting mid-deploy can pick up a half-updated file
+set, so stop it before anything non-trivial.
+
+**Files holding secrets are never written.** `rcon.yaml` and `PZWestSide.ini` live only on the
+server; the repo carries `.example` templates with placeholders. Deploying a template over a live
+config would wipe working credentials, so `deploy.sh` deliberately excludes them.
+
+Connection settings come from `.deploy.env`, which is **untracked** so that no host address sits in
+this public repo:
+
+```bash
+# .deploy.env
+PZ_HOST=your.server.address
+PZ_PORT=22
+PZ_USER=root
+PZ_KEY=~/.ssh/id_rsa
+```
