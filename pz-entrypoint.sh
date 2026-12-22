@@ -40,5 +40,17 @@ else
     fi
 fi
 
-log "starting server: start-server.sh $*"
-exec "$INSTDIR/start-server.sh" "$@"
+# A fresh install prompts interactively for an admin password. A detached
+# container has no stdin, so the server reads EOF and exits, and the restart
+# policy turns that into an endless loop. Passing -adminpassword avoids the
+# prompt. The value is redacted from the log line below because docker logs
+# would otherwise record it in plain text.
+ARGS=("$@")
+if [ -n "${PZ_ADMIN_PASSWORD:-}" ]; then
+    ARGS+=(-adminpassword "$PZ_ADMIN_PASSWORD")
+    log "starting server: start-server.sh $* -adminpassword <redacted>"
+else
+    log "starting server: start-server.sh $*"
+fi
+
+exec "$INSTDIR/start-server.sh" "${ARGS[@]}"

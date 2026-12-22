@@ -27,6 +27,10 @@ services:
       # Box has 15Gi total (~13Gi free with PZ stopped); other containers use ~1.7Gi
       # and B42 needs ~1.5Gi on top of the heap. No swap, so do not over-commit.
       - PZ_HEAP=8g
+      # Admin password used on the FIRST boot of a fresh install; without it B42
+      # prompts interactively and the container restart-loops. Supplied from an
+      # untracked .env file beside this compose file - never commit the value.
+      - PZ_ADMIN_PASSWORD=${PZ_ADMIN_PASSWORD:-}
     # Run directly as the steam user (no su needed)
     user: steam
     command: /usr/local/bin/pz-entrypoint.sh -servername PZWestSide
